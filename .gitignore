@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# raw downloaded data (regenerate via src/prepare_ecg.py / src/prepare_mri.py)
+data/raw/
+
+# interrupted-run checkpoint files written by run_all.py / run_ablation.py / sample_efficiency.py
+*.csv.partial
+
+# editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Word lock files
+~$*.docx

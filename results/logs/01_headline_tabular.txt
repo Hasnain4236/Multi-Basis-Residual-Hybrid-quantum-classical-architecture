@@ -1,0 +1,92 @@
+=== GBSG seed=0 : paper ===
+  test_acc=0.7087 test_auc=0.7484 myqlm_diff=1.85e-07 pred_agree=1.00 (6.5s)
+=== GBSG seed=0 : enhanced ===
+  test_acc=0.7184 test_auc=0.7746 myqlm_diff=2.70e-07 pred_agree=1.00 (6.2s)
+=== GBSG seed=0 : classical ===
+  best=RandomForest test_acc=0.7427 test_auc=0.8052
+=== GBSG seed=1 : paper ===
+  test_acc=0.5825 test_auc=0.5950 myqlm_diff=1.56e-07 pred_agree=1.00 (5.4s)
+=== GBSG seed=1 : enhanced ===
+  test_acc=0.6893 test_auc=0.7798 myqlm_diff=1.52e-07 pred_agree=1.00 (4.3s)
+=== GBSG seed=1 : classical ===
+  best=LogReg test_acc=0.7476 test_auc=0.8011
+=== GBSG seed=2 : paper ===
+  test_acc=0.6068 test_auc=0.6532 myqlm_diff=2.67e-07 pred_agree=1.00 (5.3s)
+=== GBSG seed=2 : enhanced ===
+  test_acc=0.6505 test_auc=0.7618 myqlm_diff=2.02e-07 pred_agree=1.00 (4.2s)
+=== GBSG seed=2 : classical ===
+  best=RandomForest test_acc=0.7282 test_auc=0.7798
+=== GBSG seed=3 : paper ===
+  test_acc=0.5971 test_auc=0.6395 myqlm_diff=1.88e-07 pred_agree=1.00 (5.1s)
+=== GBSG seed=3 : enhanced ===
+  test_acc=0.6990 test_auc=0.7633 myqlm_diff=1.81e-07 pred_agree=1.00 (7.3s)
+=== GBSG seed=3 : classical ===
+  best=LogReg test_acc=0.6796 test_auc=0.7461
+=== GBSG seed=4 : paper ===
+  test_acc=0.6602 test_auc=0.6748 myqlm_diff=1.18e-07 pred_agree=1.00 (5.1s)
+=== GBSG seed=4 : enhanced ===
+  test_acc=0.6699 test_auc=0.7588 myqlm_diff=1.72e-07 pred_agree=1.00 (4.6s)
+=== GBSG seed=4 : classical ===
+  best=RandomForest test_acc=0.7330 test_auc=0.7723
+=== SEER seed=0 : paper ===
+  test_acc=0.8469 test_auc=0.7112 myqlm_diff=1.36e-07 pred_agree=1.00 (21.5s)
+=== SEER seed=0 : enhanced ===
+  test_acc=0.8171 test_auc=0.8733 myqlm_diff=2.01e-07 pred_agree=1.00 (17.5s)
+=== SEER seed=0 : classical ===
+  best=GBoost test_acc=0.9081 test_auc=0.8932
+=== SEER seed=1 : paper ===
+  test_acc=0.8477 test_auc=0.6912 myqlm_diff=2.43e-07 pred_agree=1.00 (22.3s)
+=== SEER seed=1 : enhanced ===
+  test_acc=0.8493 test_auc=0.8548 myqlm_diff=2.20e-07 pred_agree=1.00 (13.1s)
+=== SEER seed=1 : classical ===
+  best=GBoost test_acc=0.8998 test_auc=0.8649
+=== SEER seed=2 : paper ===
+  test_acc=0.8460 test_auc=0.6809 myqlm_diff=1.40e-07 pred_agree=1.00 (20.8s)
+=== SEER seed=2 : enhanced ===
+  test_acc=0.8212 test_auc=0.8423 myqlm_diff=1.52e-07 pred_agree=1.00 (17.0s)
+=== SEER seed=2 : classical ===
+  best=GBoost test_acc=0.9023 test_auc=0.8477
+=== SEER seed=3 : paper ===
+  test_acc=0.8469 test_auc=0.6432 myqlm_diff=1.22e-07 pred_agree=1.00 (24.0s)
+=== SEER seed=3 : enhanced ===
+  test_acc=0.8245 test_auc=0.8400 myqlm_diff=1.55e-07 pred_agree=1.00 (16.8s)
+=== SEER seed=3 : classical ===
+  best=GBoost test_acc=0.8965 test_auc=0.8420
+=== SEER seed=4 : paper ===
+  test_acc=0.8477 test_auc=0.7043 myqlm_diff=1.44e-07 pred_agree=1.00 (19.5s)
+=== SEER seed=4 : enhanced ===
+  test_acc=0.8286 test_auc=0.8437 myqlm_diff=2.07e-07 pred_agree=1.00 (20.8s)
+=== SEER seed=4 : classical ===
+  best=GBoost test_acc=0.8882 test_auc=0.8573
+=== WDBC seed=0 : paper ===
+  test_acc=0.7953 test_auc=0.8419 myqlm_diff=3.54e-07 pred_agree=1.00 (8.8s)
+=== WDBC seed=0 : enhanced ===
+  test_acc=0.9298 test_auc=0.9771 myqlm_diff=3.34e-07 pred_agree=1.00 (10.7s)
+=== WDBC seed=0 : classical ===
+  best=LogReg test_acc=0.9591 test_auc=0.9921
+=== WDBC seed=1 : paper ===
+  test_acc=0.8129 test_auc=0.8997 myqlm_diff=3.66e-07 pred_agree=1.00 (8.9s)
+=== WDBC seed=1 : enhanced ===
+  test_acc=0.9591 test_auc=0.9841 myqlm_diff=2.72e-07 pred_agree=1.00 (7.6s)
+=== WDBC seed=1 : classical ===
+  best=LogReg test_acc=0.9591 test_auc=0.9888
+=== WDBC seed=2 : paper ===
+  test_acc=0.7953 test_auc=0.8376 myqlm_diff=4.63e-07 pred_agree=1.00 (8.7s)
+=== WDBC seed=2 : enhanced ===
+  test_acc=0.9532 test_auc=0.9822 myqlm_diff=4.35e-07 pred_agree=1.00 (8.0s)
+=== WDBC seed=2 : classical ===
+  best=RandomForest test_acc=0.9415 test_auc=0.9896
+=== WDBC seed=3 : paper ===
+  test_acc=0.7895 test_auc=0.8451 myqlm_diff=3.67e-07 pred_agree=1.00 (8.9s)
+=== WDBC seed=3 : enhanced ===
+  test_acc=0.9357 test_auc=0.9923 myqlm_diff=3.59e-07 pred_agree=1.00 (7.2s)
+=== WDBC seed=3 : classical ===
+  best=LogReg test_acc=0.9708 test_auc=0.9987
+=== WDBC seed=4 : paper ===
+  test_acc=0.8421 test_auc=0.8670 myqlm_diff=2.62e-07 pred_agree=1.00 (8.9s)
+=== WDBC seed=4 : enhanced ===
+  test_acc=0.9415 test_auc=0.9871 myqlm_diff=3.21e-07 pred_agree=1.00 (10.0s)
+=== WDBC seed=4 : classical ===
+  best=LogReg test_acc=0.9591 test_auc=0.9939
+
+Saved 45 rows to C:\Users\4236h\hybrid-architecture-2\enhanced\src\..\results\raw\runs.csv

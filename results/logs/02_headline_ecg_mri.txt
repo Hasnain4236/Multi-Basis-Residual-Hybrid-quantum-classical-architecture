@@ -1,0 +1,62 @@
+=== ECG seed=0 : paper ===
+  test_acc=0.7656 test_auc=0.8167 myqlm_diff=2.19e-07 pred_agree=1.00 (34.0s)
+=== ECG seed=0 : enhanced ===
+  test_acc=0.8567 test_auc=0.9323 myqlm_diff=3.12e-07 pred_agree=1.00 (64.2s)
+=== ECG seed=0 : classical ===
+  best=RandomForest test_acc=0.9167 test_auc=0.9701
+=== ECG seed=1 : paper ===
+  test_acc=0.8000 test_auc=0.8667 myqlm_diff=3.13e-07 pred_agree=1.00 (35.2s)
+=== ECG seed=1 : enhanced ===
+  test_acc=0.8689 test_auc=0.9390 myqlm_diff=4.12e-07 pred_agree=1.00 (59.0s)
+=== ECG seed=1 : classical ===
+  best=RandomForest test_acc=0.9144 test_auc=0.9691
+=== ECG seed=2 : paper ===
+  test_acc=0.8389 test_auc=0.8677 myqlm_diff=1.99e-07 pred_agree=1.00 (35.3s)
+=== ECG seed=2 : enhanced ===
+  test_acc=0.8678 test_auc=0.9487 myqlm_diff=3.84e-07 pred_agree=1.00 (71.2s)
+=== ECG seed=2 : classical ===
+  best=RandomForest test_acc=0.9156 test_auc=0.9740
+=== ECG seed=3 : paper ===
+  test_acc=0.7833 test_auc=0.8432 myqlm_diff=2.50e-07 pred_agree=1.00 (35.0s)
+=== ECG seed=3 : enhanced ===
+  test_acc=0.8611 test_auc=0.9312 myqlm_diff=2.82e-07 pred_agree=1.00 (82.1s)
+=== ECG seed=3 : classical ===
+  best=RandomForest test_acc=0.9022 test_auc=0.9519
+=== ECG seed=4 : paper ===
+  test_acc=0.8233 test_auc=0.8548 myqlm_diff=2.18e-07 pred_agree=1.00 (44.4s)
+=== ECG seed=4 : enhanced ===
+  test_acc=0.8700 test_auc=0.9473 myqlm_diff=1.96e-07 pred_agree=1.00 (81.4s)
+=== ECG seed=4 : classical ===
+  best=RandomForest test_acc=0.9111 test_auc=0.9647
+=== MRI seed=0 : paper ===
+  test_acc=0.8678 test_auc=0.9048 myqlm_diff=3.92e-07 pred_agree=1.00 (53.9s)
+=== MRI seed=0 : enhanced ===
+  test_acc=0.9267 test_auc=0.9706 myqlm_diff=4.64e-07 pred_agree=1.00 (66.3s)
+=== MRI seed=0 : classical ===
+  best=RandomForest test_acc=0.9811 test_auc=0.9975
+=== MRI seed=1 : paper ===
+  test_acc=0.8789 test_auc=0.9183 myqlm_diff=2.83e-07 pred_agree=1.00 (43.3s)
+=== MRI seed=1 : enhanced ===
+  test_acc=0.9322 test_auc=0.9757 myqlm_diff=3.69e-07 pred_agree=1.00 (72.9s)
+=== MRI seed=1 : classical ===
+  best=RandomForest test_acc=0.9722 test_auc=0.9952
+=== MRI seed=2 : paper ===
+  test_acc=0.8856 test_auc=0.9083 myqlm_diff=2.11e-07 pred_agree=1.00 (43.3s)
+=== MRI seed=2 : enhanced ===
+  test_acc=0.9311 test_auc=0.9758 myqlm_diff=3.72e-07 pred_agree=1.00 (71.8s)
+=== MRI seed=2 : classical ===
+  best=RandomForest test_acc=0.9756 test_auc=0.9953
+=== MRI seed=3 : paper ===
+  test_acc=0.8856 test_auc=0.9220 myqlm_diff=3.12e-07 pred_agree=1.00 (43.3s)
+=== MRI seed=3 : enhanced ===
+  test_acc=0.9333 test_auc=0.9770 myqlm_diff=6.48e-07 pred_agree=1.00 (71.7s)
+=== MRI seed=3 : classical ===
+  best=RandomForest test_acc=0.9667 test_auc=0.9937
+=== MRI seed=4 : paper ===
+  test_acc=0.8467 test_auc=0.8809 myqlm_diff=3.18e-07 pred_agree=1.00 (42.5s)
+=== MRI seed=4 : enhanced ===
+  test_acc=0.9089 test_auc=0.9540 myqlm_diff=4.41e-07 pred_agree=1.00 (66.6s)
+=== MRI seed=4 : classical ===
+  best=RandomForest test_acc=0.9667 test_auc=0.9945
+
+Saved 75 total rows to C:\Users\4236h\hybrid-architecture-2\enhanced\src\..\results\raw\runs.csv
