@@ -39,6 +39,36 @@ class RFFLayer(nn.Module):
         return np.sqrt(2.0 / self.n_outputs) * torch.cos(x @ self.W + self.b)
 
 
+class FrozenMLPLayer(nn.Module):
+    """Second classical control, requested alongside RFF so the "not
+    quantum-specific" finding isn't an artifact of one particular fixed
+    nonlinearity: a random-weight, non-trainable single-hidden-layer MLP
+    (Linear -> tanh -> Linear), matched to the quantum layer's output
+    dimensionality. Where RFF is a cosine-of-random-linear-combination
+    feature map (closest in spirit to the RY/RZ encoding's trigonometric
+    structure), this is a generic random nonlinear projection with no
+    special relationship to the quantum circuit at all -- a different,
+    independent way of asking whether "some fixed nonlinear map of the
+    right size" is all that is needed to reproduce MBR-Hybrid's gain."""
+
+    def __init__(self, num_features, n_outputs, hidden=32, seed=0):
+        super().__init__()
+        self.n_outputs = n_outputs
+        g = torch.Generator().manual_seed(seed)
+        W1 = torch.randn(num_features, hidden, generator=g) * np.sqrt(2.0 / num_features)
+        b1 = torch.zeros(hidden)
+        W2 = torch.randn(hidden, n_outputs, generator=g) * np.sqrt(2.0 / hidden)
+        b2 = torch.zeros(n_outputs)
+        self.register_buffer('W1', W1)
+        self.register_buffer('b1', b1)
+        self.register_buffer('W2', W2)
+        self.register_buffer('b2', b2)
+
+    def forward(self, x):
+        h = torch.tanh(x @ self.W1 + self.b1)
+        return h @ self.W2 + self.b2
+
+
 class HybridPaper(nn.Module):
     """Faithful reproduction of base-paper/src/models/HybridQML.py's head
     (plain Linear->activation stack, no BN/Dropout), with a swappable feature

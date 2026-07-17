@@ -16,6 +16,12 @@
 #                         'enhanced'. gamma selected per-seed by validation AUC
 #                         from {0.3, 1.0, 3.0} so the classical control gets a
 #                         fair shot, not a strawman.
+#   frozen_mlp_control - second, independent matched-dimension control: a
+#                         random-weight (non-trainable) single-hidden-layer
+#                         MLP of the same output dimension, so the "not
+#                         quantum-specific" finding isn't an artifact of RFF's
+#                         particular cosine nonlinearity. Hidden width
+#                         selected per-seed by validation AUC from {16,32,64}.
 
 import os
 import sys
@@ -26,19 +32,27 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config
 from train import train_paper, train_enhanced
-from hybrid_model import RFFLayer
+from hybrid_model import RFFLayer, FrozenMLPLayer
 
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results', 'raw')
 os.makedirs(RESULTS_DIR, exist_ok=True)
 OUT_CSV = os.path.join(RESULTS_DIR, 'ablation.csv')
 
 GAMMAS = [0.3, 1.0, 3.0]
+MLP_HIDDENS = [16, 32, 64]
 
 
 def rff_factory(gamma, seed):
     def factory(num_qubits, num_features):
         n_outputs = 3 * num_qubits + (num_qubits - 1)
         return RFFLayer(num_features, n_outputs, gamma=gamma, seed=seed)
+    return factory
+
+
+def frozen_mlp_factory(hidden, seed):
+    def factory(num_qubits, num_features):
+        n_outputs = 3 * num_qubits + (num_qubits - 1)
+        return FrozenMLPLayer(num_features, n_outputs, hidden=hidden, seed=seed)
     return factory
 
 
@@ -49,6 +63,18 @@ def run_rff_control(dataset, seed):
         r = train_enhanced(dataset, seed, qmode='rff', use_skip=True, config_label='rff_control',
                             feature_extractor_factory=rff_factory(gamma, seed))
         r['rff_gamma'] = gamma
+        if best is None or r['val_auc'] > best['val_auc']:
+            best = r
+    return best
+
+
+def run_frozen_mlp_control(dataset, seed):
+    """Try each hidden width, pick the one with best validation AUC."""
+    best = None
+    for hidden in MLP_HIDDENS:
+        r = train_enhanced(dataset, seed, qmode='frozen_mlp', use_skip=True, config_label='frozen_mlp_control',
+                            feature_extractor_factory=frozen_mlp_factory(hidden, seed))
+        r['mlp_hidden'] = hidden
         if best is None or r['val_auc'] > best['val_auc']:
             best = r
     return best
@@ -82,6 +108,11 @@ def run_all(datasets=None):
             r = run_rff_control(dataset, seed)
             rows.append(strip(r))
             print(f'{dataset} seed={seed} rff_control (gamma={r["rff_gamma"]}): acc={r["test_acc"]:.4f} auc={r["test_auc"]:.4f} ({time.time()-t0:.1f}s)', flush=True)
+
+            t0 = time.time()
+            r = run_frozen_mlp_control(dataset, seed)
+            rows.append(strip(r))
+            print(f'{dataset} seed={seed} frozen_mlp_control (hidden={r["mlp_hidden"]}): acc={r["test_acc"]:.4f} auc={r["test_auc"]:.4f} ({time.time()-t0:.1f}s)', flush=True)
 
             pd.DataFrame(rows).to_csv(OUT_CSV + '.partial', index=False)
 

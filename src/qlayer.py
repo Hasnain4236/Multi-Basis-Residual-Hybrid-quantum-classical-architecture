@@ -136,3 +136,83 @@ class QuantumLayer(nn.Module):
         """Return (w_ent, w_ry) as numpy arrays, e.g. for myQLM verification."""
         sd = dict(self.qlayer.named_parameters())
         return sd['w_ent'].detach().numpy(), sd['w_ry'].detach().numpy()
+
+    # ---------------------------------------------------------------
+    # Post-hoc, eval-only re-execution of the SAME trained circuit under
+    # finite-shot sampling and/or calibrated hardware noise (SPAM +
+    # depolarizing, at the base paper's own BASELINE/TARGET/DESIRED
+    # calibration levels). Training stays exact/noiseless (Section 4.4);
+    # these are inference-time robustness checks on already-trained
+    # weights, not retraining under noise.
+    def _encode_into(self, prog_apply, x):
+        for (q, f_idx, axis) in self.assignment:
+            if axis == 'Y':
+                prog_apply(qml.RY, x[f_idx], q)
+            else:
+                prog_apply(qml.RZ, x[f_idx], q)
+
+    def forward_shots(self, X, shots=1024, seed=0):
+        """Finite-shot expectation-value estimates, current trained weights,
+        one sample at a time (X: numpy array [n_samples, n_features])."""
+        w_ent, w_ry = self.get_weights()
+        dev = qml.device('default.qubit', wires=self.num_qubits, shots=shots, seed=seed)
+        num_qubits, num_layers, observables = self.num_qubits, self.num_layers, self.observables
+        assignment = self.assignment
+
+        @qml.qnode(dev)
+        def circuit(x, w_ent, w_ry):
+            for q in range(num_qubits):
+                qml.Hadamard(wires=q)
+            for (q, f_idx, axis) in assignment:
+                (qml.RY if axis == 'Y' else qml.RZ)(x[f_idx], wires=q)
+            for L in range(num_layers):
+                for i in range(num_qubits - 1):
+                    qml.CRZ(w_ent[L][i], wires=[i, i + 1])
+                for i in range(num_qubits):
+                    qml.RY(w_ry[L][i], wires=i)
+            return [qml.expval(o) for o in observables]
+
+        out = np.stack([np.array(circuit(x, w_ent, w_ry), dtype=float) for x in X], axis=0)
+        return out
+
+    def forward_noisy(self, X, calibration):
+        """Exact (infinite-shot) expectation values under calibrated SPAM +
+        depolarizing noise. calibration: dict with keys single_qubit_error,
+        two_qubit_error, state_prep_error, measurement_error (base paper's
+        Table 2 values). Modeling choices (documented for transparency):
+        state-prep error as a per-qubit bit-flip applied before Hadamard
+        init; single-qubit depolarizing channel after every RY/RZ; two-qubit
+        depolarizing applied to both qubits after every CRZ (standard
+        gate-level approximation to the full 2-qubit depolarizing channel);
+        measurement error as a per-qubit bit-flip immediately before
+        measurement."""
+        w_ent, w_ry = self.get_weights()
+        dev = qml.device('default.mixed', wires=self.num_qubits)
+        num_qubits, num_layers, observables = self.num_qubits, self.num_layers, self.observables
+        assignment = self.assignment
+        p1, p2 = calibration['single_qubit_error'], calibration['two_qubit_error']
+        p_init, p_meas = calibration['state_prep_error'], calibration['measurement_error']
+
+        @qml.qnode(dev)
+        def circuit(x, w_ent, w_ry):
+            for q in range(num_qubits):
+                qml.BitFlip(p_init, wires=q)
+                qml.Hadamard(wires=q)
+                qml.DepolarizingChannel(p1, wires=q)
+            for (q, f_idx, axis) in assignment:
+                (qml.RY if axis == 'Y' else qml.RZ)(x[f_idx], wires=q)
+                qml.DepolarizingChannel(p1, wires=q)
+            for L in range(num_layers):
+                for i in range(num_qubits - 1):
+                    qml.CRZ(w_ent[L][i], wires=[i, i + 1])
+                    qml.DepolarizingChannel(p2, wires=i)
+                    qml.DepolarizingChannel(p2, wires=i + 1)
+                for i in range(num_qubits):
+                    qml.RY(w_ry[L][i], wires=i)
+                    qml.DepolarizingChannel(p1, wires=i)
+            for q in range(num_qubits):
+                qml.BitFlip(p_meas, wires=q)
+            return [qml.expval(o) for o in observables]
+
+        out = np.stack([np.array(circuit(x, w_ent, w_ry), dtype=float) for x in X], axis=0)
+        return out

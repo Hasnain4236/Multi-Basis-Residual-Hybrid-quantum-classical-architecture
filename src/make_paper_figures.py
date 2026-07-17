@@ -59,7 +59,7 @@ def fig_headline():
         ax.set_xticklabels([f'{d}\n({MODALITY[d]},\n{QUBITS[d]}q)' for d in DATASETS], fontsize=9)
         ax.set_title(title)
         ax.set_ylim(0.5, 1.05)
-    axes[0].set_ylabel('Test-set score (mean ± s.d., 5 seeds)')
+    axes[0].set_ylabel('Test-set score (mean ± s.d., 20 seeds)')
     handles, labels = axes[1].get_legend_handles_labels()
     fig.legend(handles, labels, loc='lower center', ncol=3, bbox_to_anchor=(0.5, -0.08), frameon=False)
     fig.suptitle('Figure 1. Base architecture vs. MBR-Hybrid vs. classical ceiling', y=1.03, fontsize=12)
@@ -69,16 +69,16 @@ def fig_headline():
 
 # ---------------------------------------------------------------- Figure 2
 def fig_ablation():
-    order = ['paper', 'multibasis_only', 'skip_only', 'training_only', 'rff_control', 'enhanced']
-    nice = ['Base\narchitecture', '+ multi-basis\nmeasurement', '+ residual\nconnection',
-            '+ training\nrecipe', 'Classical control\n(matched dim.)', 'MBR-Hybrid\n(all three)']
-    colors = [C_PAPER, '#5aa9e6', '#3fbf8f', '#f0a35a', C_RFF, C_MBR]
+    order = ['paper', 'multibasis_only', 'skip_only', 'training_only', 'rff_control',
+              'frozen_mlp_control', 'enhanced']
+    colors = [C_PAPER, '#5aa9e6', '#3fbf8f', '#f0a35a', C_RFF, '#c77b3f', C_MBR]
 
     all_df = pd.concat([runs[['dataset', 'config', 'seed', 'test_auc']],
                          abl[['dataset', 'config', 'seed', 'test_auc']]])
 
     nice_flat = ['Base architecture', '+ multi-basis measurement', '+ residual connection',
-                 '+ training recipe', 'Classical control (matched dim.)', 'MBR-Hybrid (all three)']
+                 '+ training recipe', 'RFF control (matched dim.)', 'Frozen-MLP control (matched dim.)',
+                 'MBR-Hybrid (all three)']
 
     fig, axes = plt.subplots(1, len(DATASETS), figsize=(21, 5.2), sharey=False)
     for ax, d in zip(axes, DATASETS):
@@ -96,7 +96,7 @@ def fig_ablation():
         ax.set_xticklabels(nice_flat, rotation=40, ha='right', fontsize=8.5)
         ax.set_title(f'{d} ({MODALITY[d]}, {QUBITS[d]} qubits)', fontsize=11)
         ax.set_ylim(min(means) - 0.09, max(max(means), cls) + 0.06)
-    axes[0].set_ylabel('Test ROC-AUC (mean ± s.d., 5 seeds)')
+    axes[0].set_ylabel('Test ROC-AUC (mean ± s.d., 20 seeds)')
     fig.suptitle('Figure 2. Component ablation: which piece of MBR-Hybrid drives the gain?', y=1.02, fontsize=12)
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(os.path.join(FIG_DIR, 'fig2_ablation.png'))
@@ -121,7 +121,7 @@ def fig_sample_efficiency():
         ax.set_xscale('log')
         ax.set_title(f'{d} ({MODALITY[d]}, {QUBITS[d]}q)', fontsize=11)
         ax.set_xlabel('Labeled training examples (log)', fontsize=9)
-    axes[0].set_ylabel('Test ROC-AUC (mean ± s.d., 5 seeds)')
+    axes[0].set_ylabel('Test ROC-AUC (mean ± s.d., 20 seeds)')
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc='lower center', ncol=2, bbox_to_anchor=(0.5, -0.1), frameon=False)
     fig.suptitle('Figure 3. Sample efficiency: MBR-Hybrid vs. classical ML as labeled data shrinks', y=1.04, fontsize=12)
@@ -170,8 +170,64 @@ def fig_architecture():
             fontsize=7.8, ha='center', va='center', color='#555555',
             bbox=dict(boxstyle='round,pad=0.4', facecolor='#fafaf8', edgecolor='#bbbbbb', linewidth=0.8))
 
-    fig.suptitle('Figure 4. MBR-Hybrid architecture', y=0.98, fontsize=12)
+    # output-dimension inset: base architecture (n) vs MBR-Hybrid (3n+n-1)
+    ax.text(4.4, -0.15, 'Quantum output width, n=4 qubits:', fontsize=8, ha='center', color='#333333')
+    ax.text(2.35, -0.55, 'Base: n = 4 values\n(⟨Z⟩ per qubit)', fontsize=7.8, ha='center', va='center',
+            color='#1c5c8a',
+            bbox=dict(boxstyle='round,pad=0.35', facecolor='#eaf3fb', edgecolor='#2a78d6', linewidth=0.8))
+    ax.text(6.1, -0.55, 'MBR-Hybrid: 3n+(n-1) = 15 values\n(⟨X⟩,⟨Y⟩,⟨Z⟩ per qubit + ⟨ZZ⟩ neighbours)',
+            fontsize=7.8, ha='center', va='center', color='#0d6b45',
+            bbox=dict(boxstyle='round,pad=0.35', facecolor='#e6f7ef', edgecolor='#1baf7a', linewidth=0.8))
+
+    fig.suptitle('Figure 4. MBR-Hybrid architecture', y=1.0, fontsize=12)
+    fig.subplots_adjust(bottom=0.05)
+    ax.set_ylim(-1.0, 4.6)
     fig.savefig(os.path.join(FIG_DIR, 'fig4_architecture.png'))
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------- Figure 5 (significance heatmap)
+def fig_significance_heatmap():
+    t4 = pd.read_csv(os.path.join(RESULTS, 'table4_significance_holm.csv'))
+    comparisons = ['MBR-Hybrid vs. Base', 'MBR-Hybrid vs. Classical', 'MBR-Hybrid vs. RFF control',
+                   'MBR-Hybrid vs. Frozen-MLP control', 'RFF control vs. Classical',
+                   'Frozen-MLP control vs. Classical']
+    nice_comp = ['MBR vs. Base', 'MBR vs. Classical', 'MBR vs. RFF', 'MBR vs. Frozen-MLP',
+                 'RFF vs. Classical', 'Frozen-MLP vs. Classical']
+
+    mat = np.zeros((len(comparisons), len(DATASETS)))
+    annot = np.empty((len(comparisons), len(DATASETS)), dtype=object)
+    for i, comp in enumerate(comparisons):
+        for j, ds in enumerate(DATASETS):
+            row = t4[(t4.dataset == ds) & (t4.comparison == comp)]
+            if len(row) == 0:
+                mat[i, j] = np.nan
+                annot[i, j] = ''
+                continue
+            p = row['p_holm'].values[0]
+            sign = 1 if row['mean_a'].values[0] >= row['mean_b'].values[0] else -1
+            mat[i, j] = sign * (-np.log10(max(p, 1e-6)))
+            star = '***' if p < 0.001 else ('**' if p < 0.01 else ('*' if p < 0.05 else 'ns'))
+            annot[i, j] = star
+
+    fig, ax = plt.subplots(figsize=(8.5, 5.2))
+    vmax = np.nanmax(np.abs(mat))
+    im = ax.imshow(mat, cmap='RdBu', vmin=-vmax, vmax=vmax, aspect='auto')
+    ax.set_xticks(range(len(DATASETS)))
+    ax.set_xticklabels([f'{d}\n({MODALITY[d]})' for d in DATASETS])
+    ax.set_yticks(range(len(comparisons)))
+    ax.set_yticklabels(nice_comp)
+    for i in range(len(comparisons)):
+        for j in range(len(DATASETS)):
+            if annot[i, j]:
+                ax.text(j, i, annot[i, j], ha='center', va='center', fontsize=9,
+                         color='white' if abs(mat[i, j]) > vmax * 0.5 else '#222222')
+    cbar = fig.colorbar(im, ax=ax, shrink=0.8)
+    cbar.set_label('signed -log10(p_holm)\n(blue = first-named model ahead, red = second-named ahead)', fontsize=8)
+    ax.set_title('Figure 5. Significance heatmap, all 30 Table 4 comparisons\n'
+                  '(*** p<0.001, ** p<0.01, * p<0.05, ns = not significant, Holm-corrected)', fontsize=11)
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG_DIR, 'fig5_significance_heatmap.png'))
     plt.close(fig)
 
 
@@ -180,4 +236,5 @@ if __name__ == '__main__':
     fig_ablation()
     fig_sample_efficiency()
     fig_architecture()
+    fig_significance_heatmap()
     print('Figures written to', FIG_DIR)

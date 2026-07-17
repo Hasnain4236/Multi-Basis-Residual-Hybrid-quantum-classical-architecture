@@ -19,6 +19,7 @@ import config
 from train import train_paper, train_enhanced
 from classical_baseline import train_classical
 from myqlm_verify import MyQLMQuantumLayer
+from noise_eval import evaluate_noise_robustness
 
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results', 'raw')
 os.makedirs(RESULTS_DIR, exist_ok=True)
@@ -78,29 +79,36 @@ def run_all(datasets=None):
             t0 = time.time()
             r = train_paper(dataset, seed)
             v = verify_on_myqlm(r)
+            n = evaluate_noise_robustness(r, seed)
             row = {k: v2 for k, v2 in r.items() if k not in ('model', 'weights', 'X_test', 'Y_test', 'S_test')}
             row.update(v)
+            row.update(n)
             rows.append(row)
+            noise_str = f' shots_auc={n["shots_auc"]:.4f} noise_baseline_auc={n["noise_baseline_auc"]:.4f}' if n else ''
             print(f'  test_acc={row["test_acc"]:.4f} test_auc={row["test_auc"]:.4f} '
-                  f'myqlm_diff={v["myqlm_max_qfeat_diff"]:.2e} pred_agree={v["myqlm_pred_agreement"]:.2f} '
-                  f'({time.time()-t0:.1f}s)', flush=True)
+                  f'myqlm_diff={v["myqlm_max_qfeat_diff"]:.2e} pred_agree={v["myqlm_pred_agreement"]:.2f}'
+                  f'{noise_str} ({time.time()-t0:.1f}s)', flush=True)
 
             print(f'=== {dataset} seed={seed} : enhanced ===', flush=True)
             t0 = time.time()
             r = train_enhanced(dataset, seed)
             v = verify_on_myqlm(r)
+            n = evaluate_noise_robustness(r, seed)
             row = {k: v2 for k, v2 in r.items() if k not in ('model', 'weights', 'X_test', 'Y_test', 'S_test')}
             row.update(v)
+            row.update(n)
             rows.append(row)
+            noise_str = f' shots_auc={n["shots_auc"]:.4f} noise_baseline_auc={n["noise_baseline_auc"]:.4f}' if n else ''
             print(f'  test_acc={row["test_acc"]:.4f} test_auc={row["test_auc"]:.4f} '
-                  f'myqlm_diff={v["myqlm_max_qfeat_diff"]:.2e} pred_agree={v["myqlm_pred_agreement"]:.2f} '
-                  f'({time.time()-t0:.1f}s)', flush=True)
+                  f'myqlm_diff={v["myqlm_max_qfeat_diff"]:.2e} pred_agree={v["myqlm_pred_agreement"]:.2f}'
+                  f'{noise_str} ({time.time()-t0:.1f}s)', flush=True)
 
             print(f'=== {dataset} seed={seed} : classical ===', flush=True)
-            r = train_classical(dataset, seed)
-            row = {k: v2 for k, v2 in r.items() if k != 'all_models'}
+            r = train_classical(dataset, seed, num_qubits=config.DATASET_CONFIG[dataset]['num_qubits'])
+            row = {k: v2 for k, v2 in r.items() if k not in ('all_val', 'all_test')}
             rows.append(row)
-            print(f'  best={row["best_model"]} test_acc={row["test_acc"]:.4f} test_auc={row["test_auc"]:.4f}', flush=True)
+            print(f'  best={row["best_model"]} val_auc={row["val_auc"]:.4f} test_acc={row["test_acc"]:.4f} '
+                  f'test_auc={row["test_auc"]:.4f}', flush=True)
 
             # checkpoint new rows only (separate file) so an interruption can't clobber prior datasets' results
             pd.DataFrame(rows).to_csv(OUT_CSV + '.partial', index=False)

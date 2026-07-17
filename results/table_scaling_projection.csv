@@ -1,0 +1,6 @@
+num_qubits,n_measurements_multibasis,ansatz_params,classical_head_params,total_params,quantum_share_pct
+2,7,3,5249,5252,0.0571
+4,15,7,5761,5768,0.1214
+8,31,15,6785,6800,0.2206
+16,63,31,8833,8864,0.3497
+32,127,63,12929,12992,0.4849

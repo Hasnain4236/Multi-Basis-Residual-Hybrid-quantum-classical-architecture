@@ -1,14 +1,19 @@
 # Fixed hyperparameters (no grid search), matching the enhancement note's own
-# protocol (Section 5/8: one reasonable architecture per dataset, 5 seeds).
-# Qubit counts match the enhancement note's headline table (Section 5) and
-# are held fixed between 'paper' and 'enhanced' runs so gains are
-# attributable to architecture, not qubit budget.
+# protocol (Section 5/8: one reasonable architecture per dataset). Qubit
+# counts match the enhancement note's headline table (Section 5) and are
+# held fixed between 'paper' and 'enhanced' runs so gains are attributable
+# to architecture, not qubit budget.
+#
+# NUM_SEEDS=20 (raised from 5): at n=5, Wilcoxon signed-rank has a floor
+# p-value of 0.0625 and can never reach conventional significance no matter
+# how consistent the effect is. n=20 makes real significance testing
+# possible and narrows the 95% CIs reported alongside every mean.
 
 import torch.nn as nn
 
 EPOCHS = 40
 BATCH_SIZE = 32
-NUM_SEEDS = 5
+NUM_SEEDS = 20
 SKIP_DIM = 4
 EARLY_STOP_PATIENCE = 10
 

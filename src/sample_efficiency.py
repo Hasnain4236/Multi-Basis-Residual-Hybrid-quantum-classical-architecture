@@ -138,27 +138,34 @@ def train_hybrid_at_n(dataset_name, seed, frac):
 
 
 def train_classical_at_n(dataset_name, seed, frac):
+    """Model selection uses validation AUC (X_val, never subsampled), not
+    test AUC -- selecting 'best of N' by the test set's own score is itself
+    a leakage pattern. Only the validation-selected model's test metrics
+    are reported."""
     X, Y, num_features = load_dataset(dataset_name)
     X_train_full, X_val, X_test, Y_train_full, Y_val, Y_test = split_dataset(X, Y, seed)
     X_train, Y_train = stratified_subsample(X_train_full, Y_train_full, frac, seed)
     n_train = len(X_train)
 
-    results = {}
+    val_results, test_results = {}, {}
     for name, make_model in CLASSICAL_MODELS.items():
         try:
             clf = make_model(seed)
             clf.fit(X_train, Y_train)
-            probs = clf.predict_proba(X_test)[:, 1]
-            preds = (probs >= 0.5).astype(float)
-            acc = accuracy_score(Y_test, preds)
-            auc = roc_auc_score(Y_test, probs) if len(np.unique(Y_test)) > 1 else float('nan')
+            val_probs = clf.predict_proba(X_val)[:, 1]
+            val_auc = roc_auc_score(Y_val, val_probs) if len(np.unique(Y_val)) > 1 else float('nan')
+            test_probs = clf.predict_proba(X_test)[:, 1]
+            test_preds = (test_probs >= 0.5).astype(float)
+            test_acc = accuracy_score(Y_test, test_preds)
+            test_auc = roc_auc_score(Y_test, test_probs) if len(np.unique(Y_test)) > 1 else float('nan')
         except Exception:
-            acc, auc = float('nan'), float('nan')
-        results[name] = (acc, auc)
+            val_auc = test_acc = test_auc = float('nan')
+        val_results[name] = val_auc
+        test_results[name] = (test_acc, test_auc)
 
-    valid = {k: v for k, v in results.items() if not np.isnan(v[1])}
-    best_name = max(valid, key=lambda k: valid[k][1]) if valid else 'LogReg'
-    acc, auc = results[best_name]
+    valid = {k: v for k, v in val_results.items() if not np.isnan(v)}
+    best_name = max(valid, key=lambda k: valid[k]) if valid else 'LogReg'
+    acc, auc = test_results[best_name]
     return {'dataset': dataset_name, 'config': 'classical', 'seed': seed, 'frac': frac,
             'n_train': n_train, 'test_acc': acc, 'test_auc': auc, 'best_model': best_name}
 

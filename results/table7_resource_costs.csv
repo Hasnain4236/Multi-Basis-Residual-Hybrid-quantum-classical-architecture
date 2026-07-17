@@ -1,0 +1,6 @@
+dataset,num_qubits,num_features,paper_n_measurements,enhanced_n_measurements,raw_observable_count_ratio,measurement_settings_multiplier,n_ansatz_trainable_params,paper_quantum_params,paper_classical_params,paper_total_params,enhanced_quantum_params,enhanced_classical_params,enhanced_total_params,paper_train_time_s,enhanced_train_time_s,paper_inference_ms_per_sample_batch200,enhanced_inference_ms_per_sample_batch200,paper_single_sample_latency_ms,enhanced_single_sample_latency_ms,paramshift_circuit_evals_per_run_est,real_hardware_train_time_est_hours,real_hardware_energy_est_kWh,simulator_energy_est_kWh,energy_ratio_hw_vs_sim,noise_aware_train_time_est_days
+GBSG,3,6,3,11,3.67,3,5,5,4481,4486,5,5505,5510,4.9,4.0,0.0445,0.0623,6.0774,11.5153,147840,4.2,84.1,0.00022,374656.0,0.0
+SEER,2,5,2,7,3.5,3,3,3,4417,4420,3,5249,5252,28.7,20.7,0.0243,0.0446,4.2902,7.7713,552160,15.7,314.12,0.00115,273266.0,0.1
+WDBC,4,30,4,15,3.75,3,7,7,4545,4552,7,5761,5768,11.8,8.3,0.099,0.1338,14.2633,23.1038,167400,4.8,95.23,0.00046,206905.0,0.1
+ECG,4,18,4,15,3.75,3,7,7,4545,4552,7,5761,5768,48.4,85.7,0.0607,0.1147,11.06,18.8376,882000,25.1,501.76,0.00476,105345.0,0.3
+MRI,4,30,4,15,3.75,3,7,7,4545,4552,7,5761,5768,60.7,96.8,0.0892,0.1486,13.7903,22.9362,882000,25.1,501.76,0.00538,93260.0,0.3
