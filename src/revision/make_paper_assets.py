@@ -579,6 +579,13 @@ def fig_sampleeff(out, paper):
                 ax.plot(xs, ms, ls=ls, marker=mk, color=col, lw=1.3, ms=3.2, mec='white', mew=0.4, label=lab)
                 ax.fill_between(xs, los, his, color=col, alpha=0.12, lw=0)
         ax.set_xscale('log')
+        xs_all = list(ntr.values)
+        if xs_all:
+            import matplotlib.ticker as mticker
+            ticks = [t for t in (20, 50, 100, 200, 500, 1000, 2000) if min(xs_all) * 0.8 <= t <= max(xs_all) * 1.25]
+            ax.xaxis.set_major_locator(mticker.FixedLocator(ticks))
+            ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f'{int(v):,}'))
+            ax.xaxis.set_minor_formatter(mticker.NullFormatter())
         ax.set_title(ds)
         ax.tick_params(labelsize=6)
         ax.grid(True, color=C['grid'], lw=0.4)
