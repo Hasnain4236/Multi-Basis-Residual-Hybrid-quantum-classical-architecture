@@ -51,3 +51,6 @@ DATASET_CONFIG = {
         'enhanced': {'lr': 0.01, 'hidden': 64, 'depth': 2, 'p_drop': 0.2},
     },
 }
+
+# Revision: ECG features recomputed on unpadded beats (dataset_audit.py ecg)
+DATASET_CONFIG['ECG_TRIM'] = DATASET_CONFIG['ECG']
