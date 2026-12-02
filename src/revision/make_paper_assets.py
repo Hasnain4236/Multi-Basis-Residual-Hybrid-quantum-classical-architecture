@@ -224,7 +224,8 @@ def t_controls(allq, P, paper, nums, out):
                 LX.append(' & '.join([f'{ds}: {lab[k]}', f3(r.mean_b), f'{sgn(r["diff"])} {ci(r.diff_lo, r.diff_hi)}',
                                       f'{int(r.wins_a)}/{int(r.n)}', f'${r.r_rb:+.2f}$', fp(r.p_two),
                                       bold_if(fp(r.p_holm), r.p_holm < 0.05), fp(r.p_gt_holm),
-                                      fp(r['p_tost_0.005']), fp(r['p_tost_0.01']), fp(r['p_tost_0.02'])]) + '\\\\')
+                                      fp(r['p_tost_0.005']), bold_if(fp(r['p_tost_0.01']), r['p_tost_0.01'] < 0.05),
+                                      fp(r['p_tost_0.02'])]) + '\\\\')
     write(os.path.join(paper, 'tables', 'tab_controls.tex'), L[:-1])
     write(os.path.join(paper, 'tables', 'tab_controls_full.tex'), LX)
     nums['controls'] = T.round(5).to_dict('records')
@@ -429,6 +430,7 @@ def _style():
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     plt.rcParams.update({'font.family': 'serif', 'font.serif': ['Times New Roman', 'Times', 'DejaVu Serif'],
+                         'mathtext.fontset': 'stix',
                          'font.size': 8, 'axes.labelsize': 8, 'axes.titlesize': 8.5, 'legend.fontsize': 7,
                          'xtick.labelsize': 7, 'ytick.labelsize': 7, 'axes.edgecolor': C['ink2'],
                          'axes.linewidth': 0.6, 'xtick.color': C['ink2'], 'ytick.color': C['ink2'],

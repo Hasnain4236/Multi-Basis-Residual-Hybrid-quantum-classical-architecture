@@ -1,0 +1,21 @@
+effective length (samples @125 Hz): normal median 130, abnormal median 111
+ROC-AUC of beat length alone for the label: 0.712
+  spearman(feature, length) zcr: +0.46
+  spearman(feature, length) hjorth_complexity: -0.42
+  spearman(feature, length) std: -0.37
+  spearman(feature, length) hjorth_mobility: +0.36
+  spearman(feature, length) band_power_1: +0.29
+  spearman(feature, length) kurtosis: +0.27
+  spearman(feature, length) band_power_4: -0.26
+  spearman(feature, length) band_power_0: -0.21
+  spearman(feature, length) spectral_bandwidth: -0.20
+  spearman(feature, length) spectral_entropy: +0.18
+  spearman(feature, length) skew: +0.14
+  spearman(feature, length) mean: +0.09
+  spearman(feature, length) rms: -0.08
+  spearman(feature, length) peak_to_peak: +nan
+  spearman(feature, length) band_power_3: -0.18
+  spearman(feature, length) spectral_centroid: +0.15
+  spearman(feature, length) energy: -0.08
+  spearman(feature, length) band_power_2: -0.07
+wrote data/datasets/ECG_TRIM.csv (features on unpadded beats, same subsample)

@@ -1,0 +1,33 @@
+7200 images
+glioma: n=1800, modes={'L': 1399, 'RGB': 401}, 62 distinct sizes, top sizes={(512, 512): 1724, (236, 236): 5, (524, 581): 3}
+meningioma: n=1800, modes={'RGB': 1091, 'L': 709}, 126 distinct sizes, top sizes={(512, 512): 1550, (225, 225): 15, (442, 442): 8}
+notumor: n=1800, modes={'RGB': 1767, 'L': 29, 'RGBA': 3, 'P': 1}, 250 distinct sizes, top sizes={(225, 225): 317, (630, 630): 90, (201, 251): 53}
+pituitary: n=1800, modes={'L': 930, 'RGB': 870}, 27 distinct sizes, top sizes={(512, 512): 1720, (256, 256): 28, (225, 225): 5}
+ROC-AUC of original image area alone for tumor label: 0.863
+exact pixel duplicates: 599 images in 277 groups; groups with mixed labels: 0
+near-duplicate groups (aHash Hamming <= 4): 136 groups, 7070 images; mixed-label groups: 1
+MRI.csv rows matched to source files: 100.0% exact feature matches
+  (note: aHash groups chain transitively across visually similar brain slices, so they over-merge; exact pixel duplicates below are the leakage measure)
+within MRI.csv subsample: 123 rows are exact duplicates of another row (59 groups)
+seed 0: test rows with an exact duplicate in train+val: 25 of 900 (2.8%)
+seed 1: test rows with an exact duplicate in train+val: 24 of 900 (2.7%)
+seed 2: test rows with an exact duplicate in train+val: 23 of 900 (2.6%)
+seed 3: test rows with an exact duplicate in train+val: 20 of 900 (2.2%)
+seed 4: test rows with an exact duplicate in train+val: 34 of 900 (3.8%)
+seed 5: test rows with an exact duplicate in train+val: 27 of 900 (3.0%)
+seed 6: test rows with an exact duplicate in train+val: 25 of 900 (2.8%)
+seed 7: test rows with an exact duplicate in train+val: 35 of 900 (3.9%)
+seed 8: test rows with an exact duplicate in train+val: 27 of 900 (3.0%)
+seed 9: test rows with an exact duplicate in train+val: 29 of 900 (3.2%)
+seed 10: test rows with an exact duplicate in train+val: 31 of 900 (3.4%)
+seed 11: test rows with an exact duplicate in train+val: 31 of 900 (3.4%)
+seed 12: test rows with an exact duplicate in train+val: 26 of 900 (2.9%)
+seed 13: test rows with an exact duplicate in train+val: 26 of 900 (2.9%)
+seed 14: test rows with an exact duplicate in train+val: 27 of 900 (3.0%)
+seed 15: test rows with an exact duplicate in train+val: 26 of 900 (2.9%)
+seed 16: test rows with an exact duplicate in train+val: 32 of 900 (3.6%)
+seed 17: test rows with an exact duplicate in train+val: 28 of 900 (3.1%)
+seed 18: test rows with an exact duplicate in train+val: 26 of 900 (2.9%)
+seed 19: test rows with an exact duplicate in train+val: 29 of 900 (3.2%)
+mean over 20 seeds: 27.6 leaked test rows (3.1% of the test set)
+duplicated rows by label (1=tumor): {0: 62, 1: 61}

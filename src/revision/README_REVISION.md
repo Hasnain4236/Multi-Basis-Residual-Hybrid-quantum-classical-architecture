@@ -86,3 +86,16 @@ Split long groups across sessions with `--datasets GBSG SEER` etc.
 | Noise (20 seeds, full test) | T_noise |
 | Expressibility variability | T_expressibility |
 | Brier score | `brier` columns in T_cells |
+
+## Results of the revision runs
+
+`results_revision/` holds the per-seed results behind every number of the
+revised paper (one `<group>__<dataset>.csv` per group and dataset,
+`noise20__<dataset>.csv`, the audit outputs in `audit/`, and the derived
+tables in `tables/`). Trained model states and per-sample predictions are
+not included (about 70 MB). Every table and figure of the revised paper is
+rebuilt from these files with
+
+```
+OMP_NUM_THREADS=1 python src/revision/make_paper_assets.py --out results_revision --paper <paper folder>
+```

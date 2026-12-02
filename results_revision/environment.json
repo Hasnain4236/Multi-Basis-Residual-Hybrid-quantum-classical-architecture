@@ -1,0 +1,8 @@
+{
+ "python": "3.12.3",
+ "torch": "2.15.0+cpu",
+ "pennylane": "0.45.1",
+ "sklearn": "1.9.1",
+ "numpy": "2.5.5",
+ "cuda": false
+}
