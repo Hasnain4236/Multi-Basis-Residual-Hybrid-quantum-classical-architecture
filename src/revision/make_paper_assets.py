@@ -353,7 +353,7 @@ def t_noise(out, paper, nums):
                 continue
             b, m, df_ = u.loc['base'], u.loc['mbr'], u.loc['diff']
             L.append(' & '.join([
-                f'{ds} ({f3(b.exact)} / {f3(m.exact)})' if j == 0 else '', cname[cond],
+                f'{ds} ({f3(b.exact)}/{f3(m.exact)})' if j == 0 else '', cname[cond],
                 f'{sgn(b["diff"])} {ci(b.diff_lo, b.diff_hi)}', bold_if(fp(b.p_holm), b.p_holm < 0.05),
                 f'{sgn(m["diff"])} {ci(m.diff_lo, m.diff_hi)}', bold_if(fp(m.p_holm), m.p_holm < 0.05),
                 f'{sgn(df_["diff"])} {ci(df_.diff_lo, df_.diff_hi)}', bold_if(fp(df_.p_holm), df_.p_holm < 0.05)]) + '\\\\')
