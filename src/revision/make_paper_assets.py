@@ -79,7 +79,12 @@ def fp(p):
 
 
 def bold_if(s, cond):
-    return f'\\textbf{{{s}}}' if cond else s
+    # The IEEE Access class fails on \textbf{$<$...}; keep the '<' as plain math outside the bold.
+    if not cond:
+        return s
+    if s.startswith('$<$'):
+        return f'$<$\\textbf{{{s[3:]}}}'
+    return f'\\textbf{{{s}}}'
 
 
 def write(path, lines):
