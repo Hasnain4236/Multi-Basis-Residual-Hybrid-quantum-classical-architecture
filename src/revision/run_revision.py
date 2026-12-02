@@ -76,6 +76,17 @@ def cells(group):
             c[f'rff_g{g}'] = S('mod', 'MB', True, 'rff', ext_kw={'gamma': g})
         for h in HIDDENS:
             c[f'fmlp_h{h}'] = S('mod', 'MB', True, 'frozen_mlp', ext_kw={'hidden': h})
+    elif group == 'nores':
+        # every feature map WITHOUT the residual path (rho = 0), so the head
+        # must use g(x); compare with loo_MB_nores_mod (the circuit, rho = 0)
+        c['nores_product_state'] = S('mod', 'MB', False, 'product')
+        c['nores_trainable_rff'] = S('mod', 'MB', False, 'trainable_rff', ext_kw={'gamma': 1.0})
+        c['nores_trainable_phase'] = S('mod', 'MB', False, 'trainable_phase', ext_kw={'K': 1})
+        c['nores_rff_spectral'] = S('mod', 'MB', False, 'rff_spectral', ext_kw={'K': 1})
+        for g in GAMMAS:
+            c[f'nores_rff_g{g}'] = S('mod', 'MB', False, 'rff', ext_kw={'gamma': g})
+        for h in HIDDENS:
+            c[f'nores_fmlp_h{h}'] = S('mod', 'MB', False, 'frozen_mlp', ext_kw={'hidden': h})
     elif group == 'protocol':
         c['base_leaky'] = S('base', 'Z', False, norm='leaky')
         c['mbr_leaky'] = S('mod', 'MB', True, norm='leaky')
@@ -129,7 +140,7 @@ def append_row(csv, row):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--group', required=True,
-                    choices=['headline', 'controls', 'protocol', 'sampleeff', 'reupload'])
+                    choices=['headline', 'controls', 'protocol', 'sampleeff', 'reupload', 'nores'])
     ap.add_argument('--out', required=True, help='results folder, e.g. on Google Drive')
     ap.add_argument('--datasets', nargs='*')
     ap.add_argument('--seeds', type=int, default=config.NUM_SEEDS)

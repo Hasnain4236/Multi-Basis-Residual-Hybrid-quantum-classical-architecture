@@ -233,6 +233,29 @@ def t_controls(allq, P, paper, nums, out):
                                       fp(r['p_tost_0.02'])]) + '\\\\')
     write(os.path.join(paper, 'tables', 'tab_controls.tex'), L[:-1])
     write(os.path.join(paper, 'tables', 'tab_controls_full.tex'), LX)
+    # corrected resampled t-test (Nadeau-Bengio) for the main comparators, same family
+    T['p_holm_c'] = holm(T.p_two_c.values)
+    T['p_gt_holm_c'] = holm(T.p_a_gt_b_c.values)
+    T.to_csv(os.path.join(out, 'tables', 'T_controls_family.csv'), index=False)
+    LC = []
+    for k, lab in CORE:
+        cells = [lab]
+        for ds in DS:
+            r = T[(T.dataset == ds) & (T.B == k)]
+            if r.empty:
+                cells.append('--')
+                continue
+            r = r.iloc[0]
+            s = ci(r.diff_lo_c, r.diff_hi_c)
+            if r.p_holm_c < 0.05:  # no \textbf around math: the IEEE Access class breaks on it
+                s += '$^{\\dagger}$'
+            if r['p_tost_c_0.01'] < 0.05:
+                s += '$^{\\ast\\ast}$'
+            elif r['p_tost_c_0.02'] < 0.05:
+                s += '$^{\\ast}$'
+            cells.append(s)
+        LC.append(' & '.join(cells) + '\\\\')
+    write(os.path.join(paper, 'tables', 'tab_corrected.tex'), LC)
     nums['controls'] = T.round(5).to_dict('records')
     nums['best3'] = TB.round(5).to_dict('records') if not TB.empty else []
     return T
@@ -253,12 +276,14 @@ def t_protocol(allq, P, paper, nums):
     if T.empty:
         return
     T['p_holm'] = holm(T.p_two.values)
+    T['p_holm_c'] = holm(T.p_two_c.values)
     L = []
     for ds in DS:
         for _, r in T[T.dataset == ds].iterrows():
             L.append(' & '.join([ds if r.protocol.startswith('(i)') else '', r.protocol, f3(r.base), f3(r.mean_a),
                                  f3(r.mean_b), f'{sgn(r["diff"])} {ci(r.diff_lo, r.diff_hi)}',
-                                 f'{int(r.wins_a)}/{int(r.n)}', fp(r.p_two), bold_if(fp(r.p_holm), r.p_holm < 0.05)]) + '\\\\')
+                                 f'{int(r.wins_a)}/{int(r.n)}', fp(r.p_two), bold_if(fp(r.p_holm), r.p_holm < 0.05),
+                                 bold_if(fp(r.p_holm_c), r.p_holm_c < 0.05)]) + '\\\\')
         L.append('\\addlinespace')
     write(os.path.join(paper, 'tables', 'tab_protocol.tex'), L[:-1])
     nums['protocol'] = T.round(5).to_dict('records')
@@ -398,6 +423,7 @@ def t_reupload(allq, P, out, paper, nums):
     T = paired_family(allr, P, [d for d in DS if d in set(RU.dataset)], [k for k, _ in keys], a_key='ru_mbr')
     if T.empty:
         return
+    T['p_holm_c'] = holm(T.p_two_c.values)
     T.to_csv(os.path.join(out, 'tables', 'T_reupload_family.csv'), index=False)
     L = []
     for ds in DS:
@@ -408,6 +434,82 @@ def t_reupload(allq, P, out, paper, nums):
         L += ctrl_rows(T, ds, keys) + ['\\addlinespace']
     write(os.path.join(paper, 'tables', 'tab_reupload.tex'), L[:-1])
     nums['reupload'] = T.round(5).to_dict('records')
+
+
+NORES = [('nores_rff_selected', 'RFF (val.-selected $\\gamma$)'),
+         ('nores_fmlp_selected', 'Frozen MLP (val.-selected $h$)'),
+         ('nores_rff_spectral', 'Spectrum-matched RFF'),
+         ('nores_trainable_rff', 'Trainable RFF'),
+         ('nores_trainable_phase', 'Trainable phase map'),
+         ('nores_product_state', 'Product-state circuit (no CRZ)')]
+
+
+def t_nores(allq, out, paper, nums):
+    """Feature maps WITHOUT the residual path: circuit (loo_MB_nores_mod) vs each map."""
+    NR = load(out, 'nores')
+    if NR.empty:
+        return
+    rows = []
+    for ds in DS:
+        a = by_seed(allq, 'loo_MB_nores_mod', ds)
+        if a.empty:
+            continue
+        for k, _ in NORES:
+            if k == 'nores_rff_selected':
+                b = select_by_val(NR, [f'nores_{c}' for c in RFF], ds)[0]
+            elif k == 'nores_fmlp_selected':
+                b = select_by_val(NR, [f'nores_{c}' for c in FMLP], ds)[0]
+            else:
+                b = by_seed(NR, k, ds)
+            if len(b) >= 5:
+                rows.append({'dataset': ds, 'B': k, **paired(a, b)})
+    T = pd.DataFrame(rows)
+    if T.empty:
+        return
+    T['p_holm'] = holm(T.p_two.values)
+    T['p_holm_c'] = holm(T.p_two_c.values)
+    T.to_csv(os.path.join(out, 'tables', 'T_nores_family.csv'), index=False)
+    L = ['Circuit without residual & ' + ' & '.join(
+        f3(by_seed(allq, 'loo_MB_nores_mod', ds).mean()) for ds in DS) + '\\\\', '\\midrule']
+    for k, lab in NORES:
+        cells = [lab]
+        for ds in DS:
+            r = T[(T.dataset == ds) & (T.B == k)]
+            if r.empty:
+                cells.append('--')
+                continue
+            r = r.iloc[0]
+            s = f'{f3(r.mean_b)} ({sgn(r["diff"])})'
+            if r.p_holm < 0.05:
+                s += '$^{\\dagger}$'
+            if r['p_tost_0.01'] < 0.05:
+                s += '$^{\\ast\\ast}$'
+            cells.append(s)
+        L.append(' & '.join(cells) + '\\\\')
+    write(os.path.join(paper, 'tables', 'tab_nores.tex'), L)
+    nums['nores'] = T.round(5).to_dict('records')
+
+
+def t_noise_equal(out, nums):
+    fs = sorted(glob.glob(os.path.join(out, 'noise_eq__*.csv')))
+    n20 = sorted(glob.glob(os.path.join(out, 'noise20__*.csv')))
+    if not fs or not n20:
+        return
+    e = pd.concat([pd.read_csv(f) for f in fs], ignore_index=True)
+    d = pd.concat([pd.read_csv(f) for f in n20], ignore_index=True)
+    piv = d.pivot_table(index=['dataset', 'arch', 'seed'], columns='condition', values='auc')
+    rows = []
+    for ds in DS:
+        m = e[e.dataset == ds].set_index('seed')
+        dm = (m['shots341'] - m['exact'])
+        db = (piv.loc[(ds, 'base')]['shots1024'] - piv.loc[(ds, 'base')]['exact'])
+        rows.append({'dataset': ds, 'mbr_mean': dm.mean(), 'base_mean': db.mean(),
+                     'mbr_abs': dm.abs().mean(), 'base_abs': db.abs().mean(), **paired(dm, db)})
+    T = pd.DataFrame(rows)
+    T['p_holm'] = holm(T.p_two.values)
+    T.to_csv(os.path.join(out, 'tables', 'T_noise_equal.csv'), index=False)
+    nums['noise_equal'] = T.round(5).to_dict('records')
+    nums['noise_equal_overall'] = {'mbr_abs': float(e.eval('shots341 - exact').abs().mean())}
 
 
 def t_trim(allq, P, paper, nums):
@@ -624,6 +726,8 @@ def main():
     t_expr(a.out, a.paper, nums)
     t_reupload(allq, P, a.out, a.paper, nums)
     t_trim(allq, P, a.paper, nums)
+    t_nores(allq, a.out, a.paper, nums)
+    t_noise_equal(a.out, nums)
     fig_headline(allq, P, a.paper)
     fig_forest(T, a.paper)
     fig_ablation(nums, a.paper)

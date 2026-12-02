@@ -68,7 +68,23 @@ def paired(a, b):
         p1 = stats.t.sf((m + M) / se, n - 1) if se > 0 else 0.0
         p2 = stats.t.cdf((m - M) / se, n - 1) if se > 0 else 0.0
         res[f'p_tost_{M}'] = max(p1, p2)
+    # Corrected resampled t-test (Nadeau & Bengio, 2003): the seeds re-split one
+    # dataset, so test sets overlap and the per-seed differences are not
+    # independent; inflate the variance by (1/J + n_test/n_train) instead of 1/J.
+    se_c = d.std(ddof=1) * np.sqrt(1.0 / n + NB_RATIO) if n > 1 else np.nan
+    tq = stats.t.ppf(0.975, n - 1)
+    res['diff_lo_c'], res['diff_hi_c'] = m - tq * se_c, m + tq * se_c
+    res['p_two_c'] = 2 * stats.t.sf(abs(m) / se_c, n - 1) if se_c > 0 else 1.0
+    res['p_a_gt_b_c'] = stats.t.sf(m / se_c, n - 1) if se_c > 0 else 1.0
+    for M in MARGINS:
+        p1 = stats.t.sf((m + M) / se_c, n - 1) if se_c > 0 else 0.0
+        p2 = stats.t.cdf((m - M) / se_c, n - 1) if se_c > 0 else 0.0
+        res[f'p_tost_c_{M}'] = max(p1, p2)
     return res
+
+
+# n_test / n_train of the 49/21/30 split (training fold only: the conservative choice)
+NB_RATIO = 0.30 / 0.49
 
 
 def load(out, group):
